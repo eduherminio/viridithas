@@ -40,7 +40,7 @@ mod uci;
 mod util;
 
 #[cfg(feature = "datagen")]
-use cli::Subcommands::{Analyse, CountPositions, Datagen, Relabel, Rescale, Splat};
+use cli::Subcommands::{Analyse, CountPositions, Datagen, ExportEpd, Relabel, Rescale, Splat};
 use cli::Subcommands::{
     Bench, EvalStats, Merge, NNUEDryRun, Perft, Quantise, Spsa, Verbatim, VisNNUE,
 };
@@ -126,6 +126,10 @@ fn main() -> anyhow::Result<()> {
             } else {
                 datagen::run_splat(&input, &output, cfg_path.as_deref(), marlinformat, limit)
             }
+        }
+        #[cfg(feature = "datagen")]
+        Some(ExportEpd { input, output, cfg_path, limit }) => {
+            datagen::run_export_epd(&input, &output, cfg_path.as_deref(), limit)
         }
         #[cfg(feature = "datagen")]
         Some(Datagen {

@@ -126,6 +126,20 @@ pub enum Subcommands {
         #[clap(long)]
         annotate: bool,
     },
+    /// Export positions passing a filter from packed game records into EPD format.
+    #[cfg(feature = "datagen")]
+    ExportEpd {
+        /// Path to input packed game record.
+        input: PathBuf,
+        /// Path to output EPD file.
+        output: PathBuf,
+        /// Optional TOML config to override the filter.
+        #[clap(long, verbatim_doc_comment)]
+        cfg_path: Option<PathBuf>,
+        /// Limit number of games processed.
+        #[clap(long, value_name = "N")]
+        limit: Option<usize>,
+    },
     /// Generate self-play data
     #[cfg(feature = "datagen")]
     Datagen {

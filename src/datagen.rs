@@ -995,6 +995,68 @@ pub fn run_topgn(
     Ok(())
 }
 
+/// Export positions that pass a `Filter` into EPD format: `<fen>; [<game result>]`.
+pub fn run_export_epd(
+    input: &Path,
+    output: &Path,
+    cfg_path: Option<&Path>,
+    limit: Option<usize>,
+) -> anyhow::Result<()> {
+    if !input.try_exists()? {
+        bail!("Input file does not exist.");
+    }
+    if output.try_exists()? {
+        println!("Warning: Overwriting output file {}", output.display());
+    }
+
+    let filter = cfg_path.map_or_else(|| Ok(Filter::unrestricted()), Filter::from_path)?;
+
+    let input_file = File::open(input).with_context(|| "Failed to open input file")?;
+    let mut input_buffer = BufReader::new(input_file);
+
+    let output_file = File::create(output).with_context(|| "Failed to create output file")?;
+    let mut output_buffer = BufWriter::new(output_file);
+
+    let mut move_buffer = Vec::new();
+    let mut game_count = 0usize;
+    while let Ok(game) =
+        dataformat::Game::deserialise_from(&mut input_buffer, std::mem::take(&mut move_buffer))
+    {
+        let outcome = game.outcome();
+        let mut board = game.initial_position();
+
+        for (mv, eval) in game.buffer() {
+            let eval = eval.get();
+            // Follow `splat_to_bulletformat` semantics: decide filtering against the
+            // pre-move position, and attach the evaluation to that pre-move position.
+            if !filter.should_filter(*mv, i32::from(eval), &board, outcome) {
+                let fen = board.to_string();
+                let result = match outcome {
+                    tablebases::probe::WDL::Win => "1.0",
+                    tablebases::probe::WDL::Loss => "0.0",
+                    tablebases::probe::WDL::Draw => "0.5",
+                };
+                writeln!(output_buffer, "{}; {}; [{}]", fen, eval, result)?;
+            }
+            board.make_move_simple(*mv);
+        }
+
+        move_buffer = game.into_move_buffer();
+        game_count += 1;
+        if limit.is_some_and(|limit| game_count >= limit) {
+            break;
+        }
+
+        // separate games with a blank line
+        writeln!(output_buffer)?;
+    }
+
+    output_buffer
+        .flush()
+        .with_context(|| "Failed to flush output")?;
+    Ok(())
+}
+
 /// Take a binpack, and write a new binpack with identical data but rescaled evaluations.
 pub fn run_rescale(input: &Path, output: &Path, scale: f64) -> anyhow::Result<()> {
     // check that the input file exists

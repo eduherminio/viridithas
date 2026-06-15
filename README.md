@@ -1,3 +1,10 @@
+```bash
+cargo build --release --features datagen
+./target/release/viridithas export-epd source.vf target.epd --cfg-path filter.toml
+```
+
+-----
+
 <div align="center">
 
   ![Logo](assets/images/logo2.png)

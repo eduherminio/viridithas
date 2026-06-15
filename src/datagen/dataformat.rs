@@ -54,7 +54,7 @@ impl Default for Filter {
 }
 
 impl Filter {
-    const UNRESTRICTED: Self = Self {
+    pub const UNRESTRICTED: Self = Self {
         min_ply: 0,
         min_pieces: 0,
         max_eval: u32::MAX,
@@ -64,6 +64,11 @@ impl Filter {
         filter_castling: false,
         max_eval_incorrectness: u32::MAX,
     };
+
+    /// Returns an unrestricted filter (no filtering).
+    pub fn unrestricted() -> Self {
+        Self::UNRESTRICTED
+    }
 
     pub fn should_filter(&self, mv: Move, eval: i32, board: &Board, wdl: WDL) -> bool {
         if board.ply() < self.min_ply as usize {

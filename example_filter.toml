@@ -1,0 +1,28 @@
+# Example filter for `datagen::Filter` used by the `ExportEpd`/`Splat` commands.
+# Adjust these values to control which positions are emitted.
+
+# Minimum ply (half-moves) before positions are considered.
+min_ply = 16
+
+# Minimum number of pieces on the board.
+min_pieces = 4
+
+# Maximum absolute evaluation (in centipawns) to allow.
+max_eval = 20000
+
+# Maximum absolute evaluation in the opening position to allow for the whole game.
+# Use 4294967295 for no limit.
+max_opening_eval = 4294967295
+
+# Filter out positions where the last move was tactical.
+filter_tactical = true
+
+# Filter out positions where side-to-move is in check.
+filter_check = true
+
+# Filter out positions where the last move was a castling move.
+filter_castling = false
+
+# Maximum allowed eval-incorrectness relative to tablebases (u32 value).
+# Use 4294967295 for no limit.
+max_eval_incorrectness = 4294967295
